@@ -1,6 +1,7 @@
 module Shared exposing (Data, Model, Msg(..), SharedMsg(..), template)
 
 import BackendTask exposing (BackendTask)
+import Color
 import Effect exposing (Effect)
 import Element exposing (..)
 import Element.Background as Background

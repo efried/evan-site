@@ -4,12 +4,14 @@ import BackendTask
 import BackendTask.Env
 import BackendTask.File
 import BackendTask.Http
+import Color
 import Element exposing (..)
 import Element.Border as Border
 import Element.Font as Font
 import FatalError exposing (FatalError)
 import Head
 import Head.Seo as Seo
+import Hex
 import HexColor
 import Json.Decode as Decode exposing (Decoder, field, list, nullable, string)
 import Json.Encode
@@ -18,7 +20,7 @@ import Pages.Url
 import PagesMsg exposing (PagesMsg)
 import RouteBuilder exposing (App, StatelessRoute)
 import Shared
-import Style exposing (hexStringToColor)
+import Style exposing (fontSizes, link, primary)
 import UrlPath
 import View exposing (View)
 
@@ -99,7 +101,7 @@ data =
 
 type alias Language =
     { name : String
-    , color : Maybe Color
+    , color : Maybe Color.Color
     }
 
 
@@ -112,12 +114,7 @@ type alias Project =
     }
 
 
-type alias GithubUser =
-    { repositories : List Project
-    }
-
-
-colorDecoder : Decoder (Maybe Color)
+colorDecoder : Decoder (Maybe Color.Color)
 colorDecoder =
     Decode.map
         (\s ->
@@ -161,17 +158,18 @@ viewLanguages languages =
         (List.map
             (\language ->
                 let
+                    color : Color.Color
                     color =
                         case language.color of
                             Just clr ->
                                 clr
 
                             Nothing ->
-                                Style.primary
+                                Element.toRgb Style.primary |> Color.fromRgba
                 in
                 el
                     [ Border.widthEach { top = 0, bottom = 4, left = 0, right = 0 }
-                    , Border.color color
+                    , Border.color (Color.toRgba color |> Element.fromRgb)
                     ]
                     (text language.name)
             )
@@ -283,3 +281,34 @@ validateNonEmptyString s =
 
     else
         Just s
+
+
+hexStringToColor : HexColor.HexColor -> Maybe Color.Color
+hexStringToColor hexColor =
+    case String.toList (HexColor.toString hexColor) of
+        r1 :: r2 :: g1 :: g2 :: b1 :: b2 :: [] ->
+            let
+                joinToHex : Char -> Char -> Maybe Int
+                joinToHex a b =
+                    String.fromList [ a, b ]
+                        |> Hex.fromString
+                        |> Result.toMaybe
+            in
+            Maybe.map3 Color.rgb255
+                (joinToHex r1 r2)
+                (joinToHex g1 g2)
+                (joinToHex b1 b2)
+
+        r :: g :: b :: [] ->
+            let
+                toHex : Char -> Maybe Int
+                toHex =
+                    String.fromChar >> Hex.fromString >> Result.toMaybe
+            in
+            Maybe.map3 Color.rgb255
+                (toHex r)
+                (toHex g)
+                (toHex b)
+
+        _ ->
+            Nothing
