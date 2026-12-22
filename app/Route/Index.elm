@@ -1,6 +1,7 @@
 module Route.Index exposing (ActionData, Data, Model, Msg, route)
 
 import BackendTask
+import Color
 import Components exposing (picture)
 import Element exposing (..)
 import Element.Border as Border

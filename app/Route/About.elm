@@ -2,6 +2,7 @@ module Route.About exposing (ActionData, Data, Model, Msg, route)
 
 import Animation
 import BackendTask
+import Color
 import Components exposing (animatedEl)
 import Element exposing (..)
 import Element.Font as Font
@@ -81,38 +82,45 @@ view : App data action routeParams -> Shared.Model -> View (PagesMsg ())
 view app shared =
     { title = "About | Evan Friedenberg"
     , body =
-        column [ centerX, paddingXY 0 32, width (fill |> maximum 800) ]
-            [ column
-                []
-                [ row
-                    [ Font.size Style.fontSizes.header1
-                    , Font.bold
-                    , Font.color Style.secondary
-                    , paddingXY 0 32
-                    ]
-                    [ text "Hey there "
-                    , animatedEl Animation.wave [] (text "✋")
-                    ]
-                , column [ paddingXY 0 32, spacingXY 0 16 ]
-                    [ paragraph []
-                        [ text "You "
-                        , el [ Font.italic ] (text "clearly")
-                        , text " want to learn a little more about me."
+        Element.layoutWith
+            { options = [ Element.noStaticStyleSheet ]
+            }
+            []
+            (column [ centerX, paddingXY 0 32, width (fill |> maximum 800) ]
+                [ column
+                    []
+                    [ row
+                        [ Font.size Style.fontSizes.header1
+                        , Font.bold
+                        , Font.color Style.secondary
+                        , paddingXY 0 32
                         ]
-                    , paragraph [] [ text "I am a software developer with 6+ years at companies large and small." ]
-                    , paragraph [] [ text "I love creating delightful experiences through code. I am especially interested in functional programming, API design, and testing." ]
+                        [ text "Hey there "
+                        , animatedEl Animation.wave [] (text "✋")
+                        ]
+                    , column [ paddingXY 0 32, spacingXY 0 16 ]
+                        [ paragraph []
+                            [ text "You "
+                            , el [ Font.italic ] (text "clearly")
+                            , text " want to learn a little more about me."
+                            ]
+                        , paragraph [] [ text "I am a software developer with 6+ years at companies large and small." ]
+                        , paragraph [] [ text "I love creating delightful experiences through code. I am especially interested in functional programming, API design, and testing." ]
+                        ]
+                    ]
+                , paragraph [ paddingXY 0 32 ] [ text "You can also find me working out 🏋️, drinking coffee ☕️, reading 📚, or watching reality TV 📺." ]
+                , wrappedRow
+                    [ paddingXY 0 32 ]
+                    [ text "For all else "
+                    , download []
+                        { url =
+                            Pages.Url.fromPath (UrlPath.join [ "files", "Evan_Friedenberg_Resume.pdf" ])
+                                |> Pages.Url.toString
+                        , label = el [ Font.underline ] (text "download my resume")
+                        }
                     ]
                 ]
-            , paragraph [ paddingXY 0 32 ] [ text "You can also find me working out 🏋️, drinking coffee ☕️, reading 📚, or watching reality TV 📺." ]
-            , wrappedRow
-                [ paddingXY 0 32 ]
-                [ text "For all else "
-                , download []
-                    { url =
-                        Pages.Url.fromPath (UrlPath.join [ "files", "Evan_Friedenberg_Resume.pdf" ])
-                            |> Pages.Url.toString
-                    , label = el [ Font.underline ] (text "download my resume")
-                    }
-                ]
-            ]
+            )
+            |> View.freeze
+            |> Element.html
     }

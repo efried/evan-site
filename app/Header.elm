@@ -1,5 +1,6 @@
 module Header exposing (view)
 
+import Color
 import Element exposing (..)
 import Element.Border as Border
 import Element.Font as Font
